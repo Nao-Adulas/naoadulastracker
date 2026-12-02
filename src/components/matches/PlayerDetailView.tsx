@@ -10,6 +10,7 @@ interface PlayerDetailViewProps {
   isLoading: boolean;
   isRefreshing: boolean;
   refreshError: string | null;
+  matchesError: string | null;
   expandedMatchId: string | null;
   onBack: () => void;
   onRefresh: () => void;
@@ -22,6 +23,7 @@ export function PlayerDetailView({
   isLoading,
   isRefreshing,
   refreshError,
+  matchesError,
   expandedMatchId,
   onBack,
   onRefresh,
@@ -42,6 +44,7 @@ export function PlayerDetailView({
       <MatchHistory
         matches={matches}
         isLoading={isLoading}
+        error={matchesError}
         selectedPuuid={player.puuid}
         expandedMatchId={expandedMatchId}
         onToggleExpand={onToggleExpand}

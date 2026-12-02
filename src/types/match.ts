@@ -31,6 +31,7 @@ export interface MatchTeam {
 export interface MatchSummary {
   matchId: string;
   gameMode: string;
+  queueId?: number | null;
   gameDuration: number;
   gameCreation: number;
   playerWin: boolean;

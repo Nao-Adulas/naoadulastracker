@@ -4,6 +4,17 @@ import type { MatchSummary } from '@/types/match';
 const TABLE = 'player_matches';
 export const MATCHES_LIMIT = 10;
 
+function readPositiveInt(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : fallback;
+}
+
+/** Quantidade máxima de partidas mantidas em cache por jogador. */
+export const MAX_CACHED_MATCHES_PER_PLAYER = readPositiveInt(
+  process.env.MATCH_CACHE_MAX_PER_PLAYER,
+  50
+);
+
 export async function getCachedMatches(
   puuid: string,
   limit = MATCHES_LIMIT
@@ -50,4 +61,43 @@ export async function saveMatches(puuid: string, matches: MatchSummary[]): Promi
 
   const { error } = await supabase.from(TABLE).upsert(rows, { onConflict: 'puuid,match_id' });
   if (error) throw new Error(error.message);
+}
+
+/**
+ * Remove as partidas mais antigas de um jogador, mantendo apenas as
+ * `keep` mais recentes. Evita crescimento indefinido da tabela.
+ */
+export async function pruneMatches(
+  puuid: string,
+  keep = MAX_CACHED_MATCHES_PER_PLAYER
+): Promise<number> {
+  const supabase = getSupabaseAdmin();
+  // Lote limitado para não gerar URLs gigantes no filtro `in`.
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select('match_id')
+    .eq('puuid', puuid)
+    .order('game_creation', { ascending: false })
+    .range(keep, keep + 199);
+
+  if (error) {
+    console.error(`[matchCache] erro ao listar partidas antigas de ${puuid}:`, error.message);
+    return 0;
+  }
+
+  const staleIds = (data ?? []).map((row) => row.match_id as string);
+  if (!staleIds.length) return 0;
+
+  const { error: deleteError } = await supabase
+    .from(TABLE)
+    .delete()
+    .eq('puuid', puuid)
+    .in('match_id', staleIds);
+
+  if (deleteError) {
+    console.error(`[matchCache] erro ao remover partidas antigas de ${puuid}:`, deleteError.message);
+    return 0;
+  }
+
+  return staleIds.length;
 }

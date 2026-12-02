@@ -7,7 +7,7 @@ export function getProfileIconUrl(iconId: number): string {
 
 export function getTierIconUrl(tier: string): string {
   if (!tier || tier === 'UNRANKED' || tier === 'UNAVAILABLE') {
-    return '/images/Rank=Silver.png';
+    return '/images/Rank=Unranked.svg';
   }
   const formattedTier = tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase();
   return `/images/Rank=${formattedTier}.png`;

@@ -1,3 +1,4 @@
+import { Button } from '@/components/atoms/Button';
 import { GrinderCard } from '@/components/ranking/GrinderCard';
 import { RankingTable } from '@/components/ranking/RankingTable';
 import type { ProcessedPlayer } from '@/types/player';
@@ -6,6 +7,7 @@ interface RankingViewProps {
   players: ProcessedPlayer[];
   isLoading: boolean;
   lastUpdated: Date | null;
+  error?: string | null;
   topGrinder: ProcessedPlayer | null;
   grinderTotalGames: number;
   grinderEstimatedHours: number;
@@ -17,6 +19,7 @@ export function RankingView({
   players,
   isLoading,
   lastUpdated,
+  error,
   topGrinder,
   grinderTotalGames,
   grinderEstimatedHours,
@@ -25,6 +28,29 @@ export function RankingView({
 }: RankingViewProps) {
   return (
     <main style={{ maxWidth: 1150, margin: '32px auto', padding: '0 16px' }}>
+      {error && (
+        <div
+          role="alert"
+          style={{
+            marginBottom: 16,
+            padding: '12px 16px',
+            borderRadius: 8,
+            border: '1px solid #4a2125',
+            backgroundColor: '#2c181b',
+            color: '#f5b7bd',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 12,
+          }}
+        >
+          <span>{error}</span>
+          <Button variant="ghost" onClick={onUpdate}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
+
       <div
         style={{
           display: 'grid',

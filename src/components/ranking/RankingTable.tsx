@@ -40,11 +40,11 @@ export function RankingTable({
         <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 'bold', color: '#fff' }}>
           Ranking da Galera
         </h2>
-        {lastUpdated && (
-          <span style={{ fontSize: '0.8rem', color: '#808088' }}>
-            Atualizado às {lastUpdated.toLocaleTimeString()}
-          </span>
-        )}
+        <span style={{ fontSize: '0.8rem', color: '#808088' }}>
+          {lastUpdated
+            ? `Atualizado em ${lastUpdated.toLocaleString('pt-BR')}`
+            : 'Ainda não sincronizado'}
+        </span>
       </div>
 
       <div style={{ overflowX: 'auto', minHeight: 250, position: 'relative' }}>

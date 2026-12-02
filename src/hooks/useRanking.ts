@@ -3,20 +3,27 @@ import { estimateHoursPlayed, getTopGrinder, getTotalGames } from '@/lib/ranking
 import { fetchRanking, triggerRankingUpdate } from '@/services/rankingService';
 import type { ProcessedPlayer } from '@/types/player';
 
+function toErrorMessage(err: unknown): string {
+  return err instanceof Error ? err.message : 'Erro de rede ao carregar o ranking.';
+}
+
 export function useRanking() {
   const [players, setPlayers] = useState<ProcessedPlayer[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadRanking = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       const data = await fetchRanking();
       setPlayers(data.players || []);
-      setLastUpdated(data.updatedAt ? new Date(data.updatedAt) : new Date());
+      setLastUpdated(data.updatedAt ? new Date(data.updatedAt) : null);
     } catch (err) {
       console.error('Erro ao carregar ranking:', err);
       setPlayers([]);
+      setError(toErrorMessage(err));
     } finally {
       setIsLoading(false);
     }
@@ -24,12 +31,13 @@ export function useRanking() {
 
   const updateRanking = useCallback(async () => {
     setIsLoading(true);
+    setError(null);
     try {
       await triggerRankingUpdate();
       await loadRanking();
     } catch (err) {
       console.error('Erro ao atualizar ranking:', err);
-      alert(err instanceof Error ? err.message : 'Erro de rede ao atualizar ranking.');
+      setError(toErrorMessage(err));
       setIsLoading(false);
     }
   }, [loadRanking]);
@@ -46,6 +54,7 @@ export function useRanking() {
     players,
     isLoading,
     lastUpdated,
+    error,
     topGrinder,
     grinderTotalGames,
     grinderEstimatedHours,

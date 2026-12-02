@@ -1,6 +1,7 @@
 import { ChampionIcon } from '@/components/atoms/ChampionIcon';
 import { ItemBuild } from '@/components/atoms/ItemBuild';
 import { MatchTeamTable } from '@/components/matches/MatchTeamTable';
+import { getQueueLabel } from '@/constants/queues';
 import { formatGameDate, formatGameDuration } from '@/lib/formatters';
 import { getParticipantItems } from '@/lib/ranking';
 import type { MatchSummary } from '@/types/match';
@@ -18,6 +19,15 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
     : [];
   const playerPart =
     allParticipants.find((participant) => participant.puuid === selectedPuuid) || allParticipants[0];
+  const playerTeam = match.teams?.find((team) =>
+    team.participants.some((participant) => participant.puuid === selectedPuuid)
+  );
+  const teamKills =
+    playerTeam?.participants.reduce((total, participant) => total + participant.kills, 0) ?? 0;
+  const killParticipation =
+    playerPart && teamKills > 0
+      ? Math.round(((playerPart.kills + playerPart.assists) / teamKills) * 100)
+      : null;
   const isWin = match.playerWin;
   const cardBg = isWin ? '#16222b' : '#2c181b';
   const borderColor = isWin ? '#21374a' : '#4a2125';
@@ -59,10 +69,12 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
                 level={playerPart.champLevel}
               />
               <div>
-                <div style={{ fontSize: '0.8rem', color: '#808088', textTransform: 'uppercase' }}>
-                  Ranqueada
+                <div style={{ fontSize: '0.8rem', color: '#808088' }}>
+                  {getQueueLabel(match.queueId, match.gameMode)}
                 </div>
-                <div style={{ fontSize: '0.75rem', color: '#aaa' }}>Solo/Duo</div>
+                <div style={{ fontSize: '0.75rem', color: '#aaa' }}>
+                  {match.gameMode === 'CLASSIC' ? 'Clássico' : match.gameMode}
+                </div>
               </div>
             </>
           )}
@@ -82,7 +94,7 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
           <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
             <div style={{ fontSize: '0.75rem', color: '#808088', lineHeight: 1.3 }}>
               <div>CS {playerPart.totalMinionsKilled}</div>
-              <div>P/Abate 41%</div>
+              <div>P/Abate {killParticipation !== null ? `${killParticipation}%` : '—'}</div>
             </div>
             <ItemBuild items={getParticipantItems(playerPart)} grid />
           </div>

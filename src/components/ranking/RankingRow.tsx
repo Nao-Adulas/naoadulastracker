@@ -15,7 +15,19 @@ export function RankingRow({ player, index, onSelect }: RankingRowProps) {
   return (
     <tr
       onClick={() => onSelect(player)}
-      style={{ borderBottom: '1px solid #2c2d33', cursor: 'pointer', transition: 'background 0.15s' }}
+      tabIndex={0}
+      aria-label={`Ver detalhes de ${player.riotId}`}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(player);
+        }
+      }}
+      style={{
+        borderBottom: '1px solid #2c2d33',
+        cursor: 'pointer',
+        transition: 'background 0.15s',
+      }}
       onMouseEnter={(e) => {
         e.currentTarget.style.backgroundColor = '#25262c';
       }}

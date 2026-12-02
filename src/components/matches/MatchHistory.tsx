@@ -4,6 +4,7 @@ import type { MatchSummary } from '@/types/match';
 interface MatchHistoryProps {
   matches: MatchSummary[];
   isLoading: boolean;
+  error?: string | null;
   selectedPuuid: string;
   expandedMatchId: string | null;
   onToggleExpand: (matchId: string) => void;
@@ -12,6 +13,7 @@ interface MatchHistoryProps {
 export function MatchHistory({
   matches,
   isLoading,
+  error,
   selectedPuuid,
   expandedMatchId,
   onToggleExpand,
@@ -20,6 +22,23 @@ export function MatchHistory({
     return (
       <div style={{ textAlign: 'center', padding: 40, color: '#808088' }}>
         Carregando histórico detalhado da Riot API...
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        role="alert"
+        style={{
+          padding: '16px 20px',
+          borderRadius: 8,
+          border: '1px solid #4a2125',
+          backgroundColor: '#2c181b',
+          color: '#f5b7bd',
+        }}
+      >
+        {error}
       </div>
     );
   }

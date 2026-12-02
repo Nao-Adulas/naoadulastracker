@@ -8,7 +8,7 @@ export interface TrackedPlayer {
 }
 
 export interface PlayerRow {
-  id?: number;
+  id?: string;
   puuid: string;
   game_name: string;
   tag_line: string;
@@ -22,6 +22,7 @@ export interface PlayerRow {
   losses: number | null;
   win_rate: number | string | null;
   is_online?: boolean | null;
+  region?: string | null;
   platform?: string | null;
   current_game_id?: string | null;
   game_start_time?: number | null;
@@ -46,5 +47,5 @@ export interface ProcessedPlayer {
 
 export interface RankingResponse {
   players: ProcessedPlayer[];
-  updatedAt: string;
+  updatedAt: string | null;
 }
