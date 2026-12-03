@@ -62,6 +62,7 @@ export function mapMatchDto(matchId: string, matchData: any, puuid: string): Mat
   return {
     matchId,
     gameMode: info.gameMode,
+    queueId: info.queueId ?? null,
     gameDuration: info.gameDuration,
     gameCreation: info.gameCreation,
     playerWin,

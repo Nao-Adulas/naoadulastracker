@@ -4,6 +4,11 @@ import type { PlayerRow, ProcessedPlayer, PlayerStatus } from '@/types/player';
 
 export function mapPlayerRow(row: PlayerRow): ProcessedPlayer {
   const tier = row.tier || 'UNRANKED';
+  const wins = row.wins || 0;
+  const losses = row.losses || 0;
+  const totalGames = wins + losses;
+  const hasWinRate = totalGames > 0 && row.win_rate !== null && row.win_rate !== undefined;
+
   return {
     gameName: row.game_name,
     tagLine: row.tag_line,
@@ -13,11 +18,14 @@ export function mapPlayerRow(row: PlayerRow): ProcessedPlayer {
     tier,
     rank: row.rank || '',
     leaguePoints: row.league_points || 0,
-    wins: row.wins || 0,
-    losses: row.losses || 0,
-    winRate: row.win_rate !== null && row.win_rate !== undefined ? Number(row.win_rate) : null,
+    wins,
+    losses,
+    winRate: hasWinRate ? Number(row.win_rate) : null,
     status: tier && tier !== 'UNRANKED' ? 'SUCCESS' : 'UNRANKED',
     is_online: Boolean(row.is_online),
+    liveCheckedAt: row.live_checked_at ?? null,
+    currentGameId: row.current_game_id ?? null,
+    gameStartTime: row.game_start_time ?? null,
   };
 }
 
@@ -57,6 +65,8 @@ export function toPlayerUpsert(params: {
   puuid: string;
   gameName: string;
   tagLine: string;
+  region: string;
+  platform: string;
   summonerId: string | null;
   profileIconId: number;
   soloEntry: LeagueEntryDto | null;
@@ -64,6 +74,8 @@ export function toPlayerUpsert(params: {
   const wins = params.soloEntry?.wins || 0;
   const losses = params.soloEntry?.losses || 0;
   const total = wins + losses;
+  // A coluna é NOT NULL com padrão 0; a leitura trata jogadores sem partidas
+  // como winRate null para não exibir "0%" enganoso.
   const winRate = total > 0 ? parseFloat(((wins / total) * 100).toFixed(1)) : 0;
 
   return {
@@ -71,6 +83,8 @@ export function toPlayerUpsert(params: {
     game_name: params.gameName,
     tag_line: params.tagLine,
     riot_id: `${params.gameName}#${params.tagLine}`,
+    region: params.region,
+    platform: params.platform,
     summoner_id: params.summonerId,
     profile_icon_id: params.profileIconId,
     tier: params.soloEntry?.tier || 'UNRANKED',

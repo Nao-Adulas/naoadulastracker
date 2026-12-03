@@ -1,4 +1,5 @@
 import type { RankingResponse } from '@/types/player';
+import { adminFetch } from '@/services/adminClient';
 
 export async function fetchRanking(): Promise<RankingResponse> {
   const res = await fetch('/api/ranking');
@@ -9,7 +10,7 @@ export async function fetchRanking(): Promise<RankingResponse> {
 }
 
 export async function triggerRankingUpdate(): Promise<void> {
-  const res = await fetch('/api/update-ranking', { method: 'POST' });
+  const res = await adminFetch('/api/update-ranking', { method: 'POST' });
   const result = await res.json().catch(() => ({}));
 
   if (!res.ok) {
