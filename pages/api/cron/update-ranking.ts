@@ -14,5 +14,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   if (!requireCron(req, res)) return;
 
-  return runRankingSync(res);
+  return runRankingSync(res, { job: 'update-ranking' });
 }

@@ -120,7 +120,7 @@ create unique index if not exists players_puuid_unique_idx
 -- 5. Índices e updated_at ----------------------------------------------------
 
 create index if not exists player_matches_puuid_game_creation_idx
-  on public.player_matches (puuid, game_creation desc);
+  on public.player_matches (puuid, game_creation desc, match_id desc);
 
 create index if not exists players_updated_at_idx
   on public.players (updated_at desc);

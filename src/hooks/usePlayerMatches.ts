@@ -19,15 +19,47 @@ export function usePlayerMatches() {
   const [currentView, setCurrentView] = useState<RankingScreen>('home');
   const [selectedPlayer, setSelectedPlayer] = useState<ProcessedPlayer | null>(null);
   const [matches, setMatches] = useState<MatchSummary[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
   const [isLoadingMatches, setIsLoadingMatches] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [matchesError, setMatchesError] = useState<string | null>(null);
   const [expandedMatchId, setExpandedMatchId] = useState<string | null>(null);
 
-  // Guarda o puuid atual em ref para evitar requisições duplicadas/race
-  // entre o clique e a sincronização da URL.
+  // Guarda o puuid atual e o id da requisição para evitar race ao trocar de
+  // jogador ou de página rapidamente.
   const selectedPuuidRef = useRef<string | null>(null);
+  const requestRef = useRef(0);
+
+  const loadPage = useCallback(async (puuid: string, nextPage: number) => {
+    const requestId = ++requestRef.current;
+    setIsLoadingMatches(true);
+    setMatchesError(null);
+    setExpandedMatchId(null);
+
+    try {
+      const data = await fetchPlayerMatches(puuid, undefined, nextPage);
+      if (requestId !== requestRef.current || selectedPuuidRef.current !== puuid) return;
+
+      setMatches(data.matches || []);
+      setPage(data.page);
+      setTotalPages(data.totalPages);
+      setTotal(data.total);
+    } catch (err) {
+      if (requestId !== requestRef.current || selectedPuuidRef.current !== puuid) return;
+      setMatches([]);
+      setPage(nextPage);
+      setTotalPages(1);
+      setTotal(0);
+      setMatchesError(toErrorMessage(err, 'Não foi possível carregar o histórico'));
+    } finally {
+      if (requestId === requestRef.current) {
+        setIsLoadingMatches(false);
+      }
+    }
+  }, []);
 
   const selectPlayer = useCallback(
     async (player: ProcessedPlayer, options?: SelectOptions) => {
@@ -41,10 +73,10 @@ export function usePlayerMatches() {
       selectedPuuidRef.current = player.puuid;
       setSelectedPlayer(player);
       setCurrentView('playerDetail');
-      setIsLoadingMatches(true);
+      setPage(1);
+      setTotalPages(1);
+      setTotal(0);
       setRefreshError(null);
-      setMatchesError(null);
-      setExpandedMatchId(null);
 
       if (options?.updateUrl !== false) {
         void router.push(
@@ -54,54 +86,65 @@ export function usePlayerMatches() {
         );
       }
 
-      try {
-        const data = await fetchPlayerMatches(player.puuid);
-        if (selectedPuuidRef.current !== player.puuid) return;
-        setMatches(data.matches || []);
-      } catch (err) {
-        console.error('Erro ao buscar partidas:', err);
-        if (selectedPuuidRef.current !== player.puuid) return;
-        setMatches([]);
-        setMatchesError(toErrorMessage(err, 'Não foi possível carregar o histórico'));
-      } finally {
-        if (selectedPuuidRef.current === player.puuid) {
-          setIsLoadingMatches(false);
-        }
-      }
+      await loadPage(player.puuid, 1);
     },
-    [router]
+    [loadPage, router]
+  );
+
+  const goToPage = useCallback(
+    (nextPage: number) => {
+      const puuid = selectedPuuidRef.current;
+      if (!puuid || isLoadingMatches) return;
+      if (nextPage < 1 || nextPage > totalPages) return;
+      void loadPage(puuid, nextPage);
+    },
+    [isLoadingMatches, loadPage, totalPages]
   );
 
   const refreshMatches = useCallback(async () => {
-    if (!selectedPlayer?.puuid || isRefreshing) return;
+    const puuid = selectedPuuidRef.current;
+    if (!puuid || isRefreshing) return;
 
+    const requestId = ++requestRef.current;
     setIsRefreshing(true);
     setRefreshError(null);
     setMatchesError(null);
 
     try {
-      const data = await refreshPlayerMatches(selectedPlayer.puuid);
-      if (selectedPuuidRef.current !== selectedPlayer.puuid) return;
+      const data = await refreshPlayerMatches(puuid);
+      if (requestId !== requestRef.current || selectedPuuidRef.current !== puuid) return;
+
       setMatches(data.matches || []);
+      setPage(data.page);
+      setTotalPages(data.totalPages);
+      setTotal(data.total);
+      setExpandedMatchId(null);
     } catch (err) {
-      console.error('Erro ao atualizar partidas:', err);
       setRefreshError(toErrorMessage(err, 'Não foi possível atualizar o histórico'));
     } finally {
       setIsRefreshing(false);
     }
-  }, [selectedPlayer, isRefreshing]);
+  }, [isRefreshing]);
 
   const goHome = useCallback(
     (options?: SelectOptions) => {
+      const hadOpenPlayer = selectedPuuidRef.current !== null;
+
+      requestRef.current += 1;
       selectedPuuidRef.current = null;
       setCurrentView('home');
       setSelectedPlayer(null);
       setMatches([]);
+      setPage(1);
+      setTotalPages(1);
+      setTotal(0);
       setExpandedMatchId(null);
       setRefreshError(null);
       setMatchesError(null);
+      setIsLoadingMatches(false);
+      setIsRefreshing(false);
 
-      if (options?.updateUrl !== false && router.query.puuid) {
+      if (options?.updateUrl !== false && (hadOpenPlayer || router.query.puuid)) {
         void router.push('/', undefined, { shallow: true, scroll: false });
       }
     },
@@ -116,12 +159,16 @@ export function usePlayerMatches() {
     currentView,
     selectedPlayer,
     matches,
+    page,
+    totalPages,
+    total,
     isLoadingMatches,
     isRefreshing,
     refreshError,
     matchesError,
     expandedMatchId,
     selectPlayer,
+    goToPage,
     refreshMatches,
     goHome,
     toggleExpand,

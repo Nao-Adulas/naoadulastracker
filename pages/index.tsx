@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { AppShell } from '@/components/layout/AppShell';
 import { PlayerDetailView } from '@/components/matches/PlayerDetailView';
@@ -17,9 +17,27 @@ export default function Home() {
   const { selectedPlayer, selectPlayer, goHome, currentView } = detail;
   const isHome = currentView === 'home' || !selectedPlayer;
 
+  // Enquanto o router não reflete a saída do detalhe, a query antiga ainda
+  // aponta para o jogador. Esta trava impede o efeito de deep link de reabrir
+  // o detalhe (e recarregar o histórico) logo após clicar em "Voltar".
+  const suppressDeepLinkRef = useRef(false);
+
+  const handleGoHome = useCallback(
+    (options?: { updateUrl?: boolean }) => {
+      suppressDeepLinkRef.current = Boolean(selectedPlayer) || currentView === 'playerDetail';
+      goHome(options);
+    },
+    [currentView, goHome, selectedPlayer]
+  );
+
   // Abre o detalhe quando a URL tem ?puuid=... (deep link / refresh / forward).
   useEffect(() => {
-    if (!deepLinkPuuid) return;
+    if (!deepLinkPuuid) {
+      suppressDeepLinkRef.current = false;
+      return;
+    }
+
+    if (suppressDeepLinkRef.current) return;
     if (selectedPlayer?.puuid === deepLinkPuuid) return;
 
     const player = ranking.players.find((item) => item.puuid === deepLinkPuuid);
@@ -30,12 +48,12 @@ export default function Home() {
   useEffect(() => {
     const handlePopState = () => {
       const params = new URLSearchParams(window.location.search);
-      if (!params.get('puuid')) goHome({ updateUrl: false });
+      if (!params.get('puuid')) handleGoHome({ updateUrl: false });
     };
 
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [goHome]);
+  }, [handleGoHome]);
 
   const linkError =
     deepLinkPuuid &&
@@ -57,7 +75,7 @@ export default function Home() {
       <AppHeader
         showUpdate={isHome}
         isLoading={ranking.isLoading}
-        onLogoClick={() => detail.goHome()}
+        onLogoClick={() => handleGoHome()}
         onUpdate={ranking.updateRanking}
       />
       {isHome || !selectedPlayer ? (
@@ -80,10 +98,14 @@ export default function Home() {
           isRefreshing={detail.isRefreshing}
           refreshError={detail.refreshError}
           matchesError={detail.matchesError}
+          page={detail.page}
+          totalPages={detail.totalPages}
+          total={detail.total}
           expandedMatchId={detail.expandedMatchId}
-          onBack={() => detail.goHome()}
+          onBack={() => handleGoHome()}
           onRefresh={detail.refreshMatches}
           onToggleExpand={detail.toggleExpand}
+          onGoToPage={detail.goToPage}
         />
       )}
     </AppShell>

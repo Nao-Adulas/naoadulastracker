@@ -23,6 +23,9 @@ export function mapPlayerRow(row: PlayerRow): ProcessedPlayer {
     winRate: hasWinRate ? Number(row.win_rate) : null,
     status: tier && tier !== 'UNRANKED' ? 'SUCCESS' : 'UNRANKED',
     is_online: Boolean(row.is_online),
+    liveCheckedAt: row.live_checked_at ?? null,
+    currentGameId: row.current_game_id ?? null,
+    gameStartTime: row.game_start_time ?? null,
   };
 }
 

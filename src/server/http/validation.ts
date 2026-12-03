@@ -50,3 +50,11 @@ export function normalizeRiotIdPart(value: unknown, maxLength = 64): string | nu
   if (/[\r\n\t]/.test(normalized)) return null;
   return normalized;
 }
+
+/** Páginas são 1-indexadas e limitadas para não permitir ranges absurdos. */
+export function normalizePage(value: unknown, fallback = 1, max = 1000): number {
+  const parsed = Number(value ?? fallback);
+  if (!Number.isFinite(parsed)) return fallback;
+  const page = Math.floor(parsed);
+  return page >= 1 && page <= max ? page : fallback;
+}

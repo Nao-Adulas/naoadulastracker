@@ -38,7 +38,16 @@ export interface MatchSummary {
   teams: MatchTeam[];
 }
 
-export interface MatchesResponse {
+export interface MatchesPage {
   matches: MatchSummary[];
+  page: number;
+  totalPages: number;
+  total: number;
+}
+
+export interface MatchesResponse extends MatchesPage {
   source?: 'cache' | 'riot';
+  syncedAt?: string | null;
+  stale?: boolean;
+  warning?: string;
 }

@@ -13,8 +13,8 @@ export function useRanking() {
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const loadRanking = useCallback(async () => {
-    setIsLoading(true);
+  const loadRanking = useCallback(async (silent = false) => {
+    if (!silent) setIsLoading(true);
     setError(null);
     try {
       const data = await fetchRanking();
@@ -22,10 +22,12 @@ export function useRanking() {
       setLastUpdated(data.updatedAt ? new Date(data.updatedAt) : null);
     } catch (err) {
       console.error('Erro ao carregar ranking:', err);
-      setPlayers([]);
-      setError(toErrorMessage(err));
+      if (!silent) {
+        setPlayers([]);
+        setError(toErrorMessage(err));
+      }
     } finally {
-      setIsLoading(false);
+      if (!silent) setIsLoading(false);
     }
   }, []);
 
@@ -44,6 +46,10 @@ export function useRanking() {
 
   useEffect(() => {
     loadRanking();
+
+    // Mantém o banner "em partida" fresco sem recarregar a página.
+    const id = setInterval(() => loadRanking(true), 60_000);
+    return () => clearInterval(id);
   }, [loadRanking]);
 
   const topGrinder = useMemo(() => getTopGrinder(players), [players]);

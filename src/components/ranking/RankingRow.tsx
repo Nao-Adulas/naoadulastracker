@@ -2,6 +2,7 @@ import { OnlineBadge } from '@/components/atoms/OnlineBadge';
 import { ProfileIcon } from '@/components/atoms/ProfileIcon';
 import { RankMedal } from '@/components/atoms/RankMedal';
 import { TierIcon } from '@/components/atoms/TierIcon';
+import { isPlayerLive } from '@/lib/liveStatus';
 import { formatWinRate } from '@/lib/formatters';
 import type { ProcessedPlayer } from '@/types/player';
 
@@ -43,7 +44,7 @@ export function RankingRow({ player, index, onSelect }: RankingRowProps) {
           <ProfileIcon iconId={player.profileIconId} />
           <TierIcon tier={player.tier} />
           <span style={{ fontWeight: 600, color: '#5383e8' }}>{player.riotId}</span>
-          {player.is_online && <OnlineBadge />}
+          {isPlayerLive(player) && <OnlineBadge />}
         </div>
       </td>
       <td style={{ padding: 16 }}>

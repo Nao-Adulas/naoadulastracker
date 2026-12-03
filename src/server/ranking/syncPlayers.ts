@@ -4,6 +4,7 @@ import { toPlayerUpsert } from '@/server/mappers/playerMapper';
 import { fetchAccountByRiotId } from '@/server/riot/account';
 import { fetchLeagueEntries, findSoloQueueEntry } from '@/server/riot/league';
 import { fetchSummonerByPuuid } from '@/server/riot/summoner';
+import { snapshotPlayerRank } from '@/server/ranking/rankHistory';
 import { getSupabaseAdmin } from '@/server/supabase/admin';
 import { markSync } from '@/server/supabase/syncState';
 import type { TrackedPlayer } from '@/types/player';
@@ -124,6 +125,16 @@ export async function syncTrackedPlayers(apiKey: string): Promise<SyncResult> {
       if (error) {
         throw new Error(`Supabase: ${error.message}`);
       }
+
+      // Base para a variação de PDL da v2. Nunca derruba o sync do ranking.
+      await snapshotPlayerRank({
+        puuid: payload.puuid,
+        tier: payload.tier,
+        rank: payload.rank,
+        leaguePoints: payload.league_points,
+        wins: payload.wins,
+        losses: payload.losses,
+      });
 
       result.synced += 1;
       console.log(`[ranking] ${player.gameName}#${player.tagLine} sincronizado`);

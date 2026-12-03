@@ -1,6 +1,8 @@
 import { Button } from '@/components/atoms/Button';
 import { GrinderCard } from '@/components/ranking/GrinderCard';
+import { LiveGamesBanner } from '@/components/ranking/LiveGamesBanner';
 import { RankingTable } from '@/components/ranking/RankingTable';
+import { WeeklyCard } from '@/components/ranking/WeeklyCard';
 import type { ProcessedPlayer } from '@/types/player';
 
 interface RankingViewProps {
@@ -51,6 +53,8 @@ export function RankingView({
         </div>
       )}
 
+      <LiveGamesBanner players={players} onSelectPlayer={onSelectPlayer} />
+
       <div
         style={{
           display: 'grid',
@@ -67,6 +71,7 @@ export function RankingView({
             estimatedHours={grinderEstimatedHours}
             onSelect={onSelectPlayer}
           />
+          <WeeklyCard players={players} onSelect={onSelectPlayer} />
         </div>
         <RankingTable
           players={players}

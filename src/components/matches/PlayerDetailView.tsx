@@ -11,10 +11,14 @@ interface PlayerDetailViewProps {
   isRefreshing: boolean;
   refreshError: string | null;
   matchesError: string | null;
+  page: number;
+  totalPages: number;
+  total: number;
   expandedMatchId: string | null;
   onBack: () => void;
   onRefresh: () => void;
   onToggleExpand: (matchId: string) => void;
+  onGoToPage: (page: number) => void;
 }
 
 export function PlayerDetailView({
@@ -24,10 +28,14 @@ export function PlayerDetailView({
   isRefreshing,
   refreshError,
   matchesError,
+  page,
+  totalPages,
+  total,
   expandedMatchId,
   onBack,
   onRefresh,
   onToggleExpand,
+  onGoToPage,
 }: PlayerDetailViewProps) {
   return (
     <main style={{ maxWidth: 950, margin: '32px auto', padding: '0 16px' }}>
@@ -46,8 +54,12 @@ export function PlayerDetailView({
         isLoading={isLoading}
         error={matchesError}
         selectedPuuid={player.puuid}
+        page={page}
+        totalPages={totalPages}
+        total={total}
         expandedMatchId={expandedMatchId}
         onToggleExpand={onToggleExpand}
+        onGoToPage={onGoToPage}
       />
     </main>
   );

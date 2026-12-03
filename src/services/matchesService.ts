@@ -2,16 +2,22 @@ import { DEFAULT_REGION } from '@/constants/region';
 import { adminFetch } from '@/services/adminClient';
 import type { MatchesResponse } from '@/types/match';
 
-function matchesUrl(puuid: string, region: string): string {
-  return `/api/matches?puuid=${encodeURIComponent(puuid)}&region=${encodeURIComponent(region)}`;
+function matchesUrl(puuid: string, region: string, page: number): string {
+  const params = new URLSearchParams({
+    puuid,
+    region,
+    page: String(page),
+  });
+  return `/api/matches?${params.toString()}`;
 }
 
-// Cache-first com TTL no servidor: devolve o cache ou sincroniza se estiver velho.
+// GET -> lê o histórico paginado salvo no Supabase.
 export async function fetchPlayerMatches(
   puuid: string,
-  region = DEFAULT_REGION
+  region = DEFAULT_REGION,
+  page = 1
 ): Promise<MatchesResponse> {
-  const res = await fetch(matchesUrl(puuid, region));
+  const res = await fetch(matchesUrl(puuid, region, page));
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error || 'Não foi possível carregar o histórico de partidas');
@@ -19,12 +25,12 @@ export async function fetchPlayerMatches(
   return res.json();
 }
 
-// Força a busca na Riot, salva as partidas novas no Supabase e devolve o histórico.
+// POST -> compara com a Riot, salva partidas novas e devolve a página 1.
 export async function refreshPlayerMatches(
   puuid: string,
   region = DEFAULT_REGION
 ): Promise<MatchesResponse> {
-  const res = await adminFetch(matchesUrl(puuid, region), { method: 'POST' });
+  const res = await adminFetch(matchesUrl(puuid, region, 1), { method: 'POST' });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
     throw new Error(body?.error || 'Não foi possível atualizar o histórico');

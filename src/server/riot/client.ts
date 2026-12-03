@@ -1,4 +1,5 @@
 import { sleep } from '@/server/http/sleep';
+import { acquireRiotSlot } from '@/server/riot/rateLimiter';
 
 const DEFAULT_MAX_RETRIES = 3;
 const DEFAULT_TIMEOUT_MS = 10_000;
@@ -47,6 +48,7 @@ export async function riotGet<T>(
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     try {
+      await acquireRiotSlot();
       const res = await fetch(url, {
         headers: { 'X-Riot-Token': apiKey },
         signal: AbortSignal.timeout(timeoutMs),

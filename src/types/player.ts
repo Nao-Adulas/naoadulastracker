@@ -22,6 +22,7 @@ export interface PlayerRow {
   losses: number | null;
   win_rate: number | string | null;
   is_online?: boolean | null;
+  live_checked_at?: string | null;
   region?: string | null;
   platform?: string | null;
   current_game_id?: string | null;
@@ -43,6 +44,9 @@ export interface ProcessedPlayer {
   status: PlayerStatus;
   errorMessage?: string;
   is_online?: boolean;
+  liveCheckedAt?: string | null;
+  currentGameId?: string | null;
+  gameStartTime?: number | null;
 }
 
 export interface RankingResponse {

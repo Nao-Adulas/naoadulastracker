@@ -9,18 +9,22 @@ Documento gerado em **02/12/2026** a partir do schema público exposto pelo Supa
 | Tabela | Registros | Situação atual | Depois da migration |
 |---|---:|---|---|
 | `players` | 9 | Ranking materializado | Mantida e normalizada |
-| `player_matches` | 151 | Cache do histórico | Mantida |
+| `player_matches` | 151 | Cache do histórico | Mantida + colunas derivadas |
 | `matches` | 0 | Legada, sem uso | **Removida** |
 | `ranking_meta` | 0 | Legada, sem uso | **Removida** |
 | `sync_state` | — | **Não existe ainda** | Criada e semeada |
+| `weekly_stats` | — | **Não existe ainda** | Criada pelos jobs |
+| `player_rank_history` | — | **Não existe ainda** | Criada pelos jobs |
+| `cron_runs` | — | **Não existe ainda** | Criada pelos jobs |
 
-A migration responsável pela organização é:
+As migrations responsáveis são, nesta ordem:
 
 ```text
 supabase/migrations/20261202000000_hardening.sql
+supabase/migrations/20261203000000_cron_jobs.sql
 ```
 
-Ela é idempotente e pode ser executada no **SQL Editor** do Supabase.
+Ambas são idempotentes e podem ser executadas no **SQL Editor** do Supabase.
 
 ---
 
@@ -45,7 +49,8 @@ Uma linha por jogador monitorado. É a fonte do ranking exibido na home.
 | `wins` | `int4` | não | `0` | Vitórias na Solo/Duo |
 | `losses` | `int4` | não | `0` | Derrotas na Solo/Duo |
 | `win_rate` | `numeric` | não | `0` | Percentual calculado |
-| `is_online` | `bool` | não | `false` | Preenchido pelo worker de live games |
+| `is_online` | `bool` | não | `false` | Preenchido pelo cron de live games |
+| `live_checked_at` | `timestamptz` | não | — | Última checagem definitiva do Spectator-V5 |
 | `current_game_id` | `varchar(100)` | não | — | Partida em andamento |
 | `game_start_time` | `int8` | não | — | Início da partida em andamento |
 | `created_at` | `timestamptz` | sim | `timezone('utc', now())` | Criação da linha |
@@ -75,8 +80,9 @@ Cache das partidas por jogador. O código usa esta tabela, não a `matches`.
 | `created_at` | `timestamptz` | sim | `now()` | Criação da linha |
 
 - PK composta: `(puuid, match_id)`.
-- O código mantém no máximo `MATCH_CACHE_MAX_PER_PLAYER` (padrão **50**) partidas por jogador.
-- A migration adiciona o índice `(puuid, game_creation desc)` usado na leitura e na poda.
+- O histórico salvo no Supabase é paginado no servidor por `(game_creation desc, match_id desc)`, com no máximo **1000 partidas por jogador**.
+- Somente partidas **Ranqueadas Solo/Duo** (`queueId = 420`) são salvas.
+- O índice `(puuid, game_creation desc, match_id desc)` atende leitura e poda; a migration cria esse índice.
 
 ### `matches` (legada)
 
@@ -140,27 +146,103 @@ A migration remove esta tabela. Se quiser preservá-la, comente o `drop table` c
 
 ### `player_matches`
 
-Sem mudança de colunas. A migration adiciona:
+A migration de hardening cria o índice de leitura/poda. A migration de cron jobs
+adiciona as colunas derivadas usadas pela weekly:
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `player_win` | `bool` | Extraído de `data->>'playerWin'` |
+| `queue_id` | `int4` | Extraído de `data->>'queueId'` |
+| `game_duration` | `int4` | Extraído de `data->>'gameDuration'` (segundos) |
+
+O backfill preenche essas colunas a partir do JSON já existente. O upsert do app
+grava as três colunas sempre; se a migration ainda não tiver sido aplicada, ele
+cai automaticamente para o upsert só com `data`.
 
 ```sql
 create index if not exists player_matches_puuid_game_creation_idx
-  on public.player_matches (puuid, game_creation desc);
+  on public.player_matches (puuid, game_creation desc, match_id desc);
+
+create index if not exists player_matches_weekly_idx
+  on public.player_matches (puuid, game_creation)
+  where queue_id = 420;
 ```
+
+A API devolve páginas numeradas (10 partidas por padrão), com `page`, `totalPages` e `total`.
 
 ### `sync_state` (nova)
 
 | Coluna | Tipo | Observação |
 |---|---|---|
-| `key` | `text` PK | `ranking` ou `matches:<puuid>` |
+| `key` | `text` PK | `ranking`, `matches:<puuid>`, `matches:bulk`, `live-games`... |
 | `synced_at` | `timestamptz` | Última sincronização bem-sucedida |
+| `value` | `text` | Cursor/valor auxiliar do job |
 
-- Usada para o **horário real do ranking** (`key = 'ranking'`) e para o **TTL do cache de partidas** (`matches:<puuid>`).
+- Usada para o **horário real do ranking** (`key = 'ranking'`), para o **TTL do cache de partidas** (`matches:<puuid>`) e para os **cursores dos jobs** (`matches:bulk:cursor`, `matches:backlog:<puuid>`).
 - A migration semeia `ranking` com o maior `players.updated_at` existente.
 - O horário só muda quando uma sincronização grava pelo menos um jogador (`synced > 0`), seja pelo botão ou pelo cron.
 
+### `weekly_stats` (nova)
+
+Uma linha por jogador e semana. A semana começa no **domingo 00:00 em America/Sao_Paulo**.
+
+| Coluna | Tipo | Obrigatória | Padrão | Observação |
+|---|---|---|:---:|---|
+| `week_start` | `date` | sim | — | PK composta |
+| `puuid` | `text` | sim | — | PK composta |
+| `riot_id` | `text` | não | — | Nome exibido |
+| `games` | `int4` | sim | `0` | Solo/Duo, sem remakes |
+| `wins` | `int4` | sim | `0` | |
+| `losses` | `int4` | sim | `0` | |
+| `lp_start` | `int4` | não | — | Reservado para a v2 |
+| `lp_end` | `int4` | não | — | Reservado para a v2 |
+| `lp_delta` | `int4` | não | — | Reservado para a v2 |
+| `is_partial` | `bool` | sim | `false` | Algum sync da semana falhou |
+| `updated_at` | `timestamptz` | sim | `now()` | Mantido por trigger |
+
+- PK: `(week_start, puuid)`.
+- Índice: `weekly_stats_week_games_idx (week_start, games desc)`.
+- É **recalculada** a partir de `player_matches`, nunca incrementada por partida.
+- Remakes (`gameDuration < 300`) e linhas sem resultado ficam de fora.
+
+### `player_rank_history` (nova)
+
+Snapshots de elo/PDL para a variação semanal da v2.
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `id` | `bigint` PK | Identity |
+| `puuid` | `text` | Jogador |
+| `captured_at` | `timestamptz` | Momento do snapshot |
+| `tier` | `text` | Elo |
+| `rank` | `text` | Divisão |
+| `league_points` | `int4` | PDL |
+| `wins` / `losses` | `int4` | V/D no momento |
+
+- Índice: `(puuid, captured_at desc)`.
+- O sync do ranking só insere quando tier/divisão/PDL mudam, para o histórico não crescer sem necessidade.
+
+### `cron_runs` (nova)
+
+Heartbeat dos jobs da Vercel (o in-game usa `players.live_checked_at`).
+
+| Coluna | Tipo | Observação |
+|---|---|---|
+| `id` | `bigint` PK | Identity |
+| `job` | `text` | `update-ranking`, `sync-matches`, `weekly-stats` |
+| `started_at` / `finished_at` | `timestamptz` | Janela da execução |
+| `status` | `text` | `running`, `success`, `partial`, `error` |
+| `message` | `text` | Resumo curto |
+| `duration_ms` | `int4` | Duração |
+| `stats` | `jsonb` | Resumo detalhado |
+
+- Índice: `(job, started_at desc)`.
+- Sem a tabela, os jobs continuam funcionando e apenas logam um aviso.
+
 ### RLS
 
-A migration habilita RLS em `players`, `player_matches` e `sync_state`.
+A migration de hardening habilita RLS em `players`, `player_matches` e
+`sync_state`. A de cron jobs habilita nas três tabelas novas.
 
 O app acessa o banco somente no servidor, com a **service role key**, que ignora RLS. Não há policies públicas; isso impede acesso direto com a chave anônima.
 
@@ -171,8 +253,8 @@ O app acessa o banco somente no servidor, com a **service role key**, que ignora
 ### SQL Editor (mais simples)
 
 1. Abra o **SQL Editor** no painel do Supabase.
-2. Cole o conteúdo de `supabase/migrations/20261202000000_hardening.sql`.
-3. Execute.
+2. Cole e execute `supabase/migrations/20261202000000_hardening.sql`.
+3. Cole e execute `supabase/migrations/20261203000000_cron_jobs.sql`.
 
 ### Supabase CLI
 
@@ -199,7 +281,7 @@ select column_name, data_type, is_nullable, column_default
 from information_schema.columns
 where table_schema = 'public'
   and table_name = 'players'
-  and column_name in ('region', 'platform', 'win_rate', 'updated_at')
+  and column_name in ('region', 'platform', 'win_rate', 'updated_at', 'live_checked_at')
 order by column_name;
 
 -- Índice único de puuid
@@ -215,18 +297,49 @@ from pg_trigger
 where tgrelid = 'public.players'::regclass
   and tgname = 'players_set_updated_at';
 
--- Horário semeado do ranking
-select key, synced_at
+-- Índice do histórico (ordenação/desempate usada na paginação)
+select indexname, indexdef
+from pg_indexes
+where schemaname = 'public'
+  and tablename = 'player_matches'
+  and indexname in (
+    'player_matches_puuid_game_creation_idx',
+    'player_matches_weekly_idx'
+  );
+
+-- Colunas derivadas e backfill
+select count(*) as total,
+       count(player_win) as com_resultado,
+       count(queue_id) as com_fila,
+       count(game_duration) as com_duracao
+from public.player_matches;
+
+-- Cursor e horário do ranking
+select key, synced_at, value
 from public.sync_state
-where key = 'ranking';
+where key in ('ranking', 'matches:bulk:cursor');
+
+-- Estruturas dos jobs
+select table_name
+from information_schema.tables
+where table_schema = 'public'
+  and table_name in ('weekly_stats', 'player_rank_history', 'cron_runs')
+order by table_name;
+
+-- Heartbeat mais recente
+select job, status, started_at, finished_at, duration_ms
+from public.cron_runs
+order by started_at desc
+limit 10;
 ```
 
 O resultado esperado é:
 
-- `players`, `player_matches` e `sync_state` presentes.
+- `players`, `player_matches`, `sync_state`, `weekly_stats`, `player_rank_history` e `cron_runs` presentes.
 - `matches` e `ranking_meta` ausentes.
-- `region` e `platform` presentes e `NOT NULL`.
-- `players_puuid_unique_idx` e `players_set_updated_at` presentes.
+- `region` e `platform` presentes e `NOT NULL`; `live_checked_at` presente.
+- `players_puuid_unique_idx`, `players_set_updated_at`, `player_matches_puuid_game_creation_idx` e `player_matches_weekly_idx` presentes.
+- Contagens de `player_win`, `queue_id` e `game_duration` próximas do total (linhas antigas sem esses campos no JSON ficam nulas).
 - Uma linha `ranking` em `sync_state`.
 
 ---
