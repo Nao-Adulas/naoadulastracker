@@ -52,7 +52,6 @@ lol-ranking-pages-router/
 │       └── cron/
 │           ├── update-ranking.ts # Ranking diário (00:00 BRT)
 │           ├── sync-matches.ts   # Histórico noturno + weekly (04:00 BRT)
-│           ├── weekly-stats.ts   # Recalcula a weekly (domingo)
 │           └── live-games.ts     # Banner "em partida" (cron externo 1/min)
 │
 ├── src/
@@ -188,11 +187,6 @@ Os dados vêm de três hooks:
 - Falha em um jogador não interrompe os demais; ele entra como pendente/parcial.
 - No fim, recalcula `weekly_stats` da semana atual e da anterior.
 - `maxDuration: 300`.
-
-### `GET|POST /api/cron/weekly-stats` (cron)
-- Roda domingo 00:01 BRT.
-- Não chama a Riot: recalcula a weekly a partir de `player_matches`.
-- Serve como rede de segurança caso o sync noturno de sábado falhe.
 
 ### `GET|POST /api/cron/live-games` (cron externo)
 - Deve ser chamado a cada 1 minuto (Vercel Hobby não permite essa frequência).
@@ -340,7 +334,7 @@ O sync do ranking só insere uma linha quando o elo/PDL realmente muda. É a bas
 | Coluna | Tipo | Observação |
 |---|---|---|
 | `id` | bigint, PK | Identity |
-| `job` | text | `update-ranking`, `sync-matches`, `weekly-stats` |
+| `job` | text | `update-ranking`, `sync-matches` |
 | `started_at` / `finished_at` | timestamptz | Janela da execução |
 | `status` | text | `running`, `success`, `partial`, `error` |
 | `message` | text | Resumo curto |
@@ -360,7 +354,7 @@ O in-game usa `players.live_checked_at` como heartbeat. Tabelas ausentes não de
   - o que não couber no teto fica como backlog em `sync_state` e é retomado no próximo clique/run;
   - a interface navega por páginas numeradas (1, 2, 3...), sem "Carregar mais".
 - Detalhes completos de cada partida são armazenados como JSON (`data`), com `player_win`, `queue_id` e `game_duration` duplicados em colunas para agregação rápida.
-- `weekly_stats` é derivada de `player_matches` e recalculada pelo cron noturno e pelo cron de domingo.
+- `weekly_stats` é derivada de `player_matches` e recalculada pelo cron noturno.
 - O estado “em partida” vive em `players` e só é considerado válido por 3 minutos.
 - Imagens vêm do DDragon fixado na versão **14.23.1** (`src/lib/riotAssets.ts`).
 - Jogadores sem tier usam o fallback `public/images/Rank=Unranked.svg` (antes usavam Silver por engano).
@@ -453,15 +447,13 @@ No estado atual, `worker/index.js` apenas inicializa e imprime uma mensagem: o a
 {
   "crons": [
     { "path": "/api/cron/update-ranking", "schedule": "0 3 * * *" },
-    { "path": "/api/cron/sync-matches", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/weekly-stats", "schedule": "1 3 * * 0" }
+    { "path": "/api/cron/sync-matches", "schedule": "0 7 * * *" }
   ]
 }
 ```
 
 - **03:00 UTC (00:00 BRT)** — ranking.
 - **07:00 UTC (04:00 BRT)** — histórico + weekly.
-- **Domingo 03:01 UTC (00:01 BRT)** — weekly isolada.
 
 A Vercel Hobby só permite cron 1x/dia e com precisão de até ±59 min. O job de
 partidas ao vivo (1/min) fica em um agendador externo, como o cron-job.org:
