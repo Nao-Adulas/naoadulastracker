@@ -101,7 +101,6 @@ npm start       # servidor de produção
 | `/api/update-ranking` | POST | admin | Sincroniza o ranking |
 | `/api/cron/update-ranking` | GET/POST | cron secret | Ranking diário (Vercel) |
 | `/api/cron/sync-matches` | GET/POST | cron secret | Histórico noturno + weekly (Vercel) |
-| `/api/cron/weekly-stats` | GET/POST | cron secret | Recalcula a weekly (Vercel, domingo) |
 | `/api/cron/live-games` | GET/POST | cron secret | Banner "em partida" (cron externo, 1/min) |
 | `/api/player?gameName=...&tagLine=...` | GET | rate limit | Perfil em tempo real na Riot |
 
@@ -121,10 +120,9 @@ same-origin (a interface continua funcionando) e aplicam rate limit.
 |---|---|---|
 | `/api/cron/update-ranking` | `0 3 * * *` UTC (00:00 BRT) | Sincroniza elo/PDL dos jogadores e grava um snapshot em `player_rank_history` |
 | `/api/cron/sync-matches` | `0 7 * * *` UTC (04:00 BRT) | Percorre o histórico com orçamento/cursor e recalcula `weekly_stats` |
-| `/api/cron/weekly-stats` | `1 3 * * 0` UTC (domingo 00:01 BRT) | Recalcula a semana atual e a anterior sem chamar a Riot |
 | `/api/cron/live-games` | a cada 1 minuto (externo) | Spectator-V5 → `is_online`, `current_game_id`, `game_start_time` |
 
-Os três primeiros estão em `vercel.json`. A Vercel Hobby só permite cron 1x/dia
+Os dois primeiros estão em `vercel.json`. A Vercel Hobby só permite cron 1x/dia
 e com precisão de até ±59 min; por isso o job de 1 minuto precisa de um
 agendador externo, como o [cron-job.org](https://cron-job.org):
 

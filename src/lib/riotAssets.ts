@@ -1,4 +1,4 @@
-const DDRAGON_VERSION = '14.23.1';
+const DDRAGON_VERSION = '16.24.1';
 const DDRAGON_BASE = `https://ddragon.leagueoflegends.com/cdn/${DDRAGON_VERSION}/img`;
 
 export function getProfileIconUrl(iconId: number): string {

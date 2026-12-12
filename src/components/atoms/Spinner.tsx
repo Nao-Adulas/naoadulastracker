@@ -1,3 +1,5 @@
+import { ChristmasLoader } from '@/components/atoms/ChristmasLoader';
+
 export function Spinner() {
-  return <div className="spinner" />;
+  return <ChristmasLoader size={110} />;
 }

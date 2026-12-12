@@ -28,8 +28,8 @@ export function LiveGamesBanner({ players, onSelectPlayer }: LiveGamesBannerProp
         marginBottom: 16,
         padding: '12px 16px',
         borderRadius: 10,
-        border: '1px solid #2a4a3a',
-        background: 'linear-gradient(90deg, #14251d 0%, #1f2026 100%)',
+        border: '1px solid #2f6a78',
+        background: 'linear-gradient(90deg, #14251d 0%, #183a5a 100%)',
         display: 'flex',
         alignItems: 'center',
         flexWrap: 'wrap',
@@ -45,7 +45,7 @@ export function LiveGamesBanner({ players, onSelectPlayer }: LiveGamesBannerProp
           fontWeight: 'bold',
           textTransform: 'uppercase',
           letterSpacing: '0.04em',
-          color: '#2ecc71',
+          color: '#5ee0a0',
         }}
       >
         <span
@@ -53,8 +53,8 @@ export function LiveGamesBanner({ players, onSelectPlayer }: LiveGamesBannerProp
             width: 8,
             height: 8,
             borderRadius: '50%',
-            backgroundColor: '#2ecc71',
-            boxShadow: '0 0 8px #2ecc71',
+            backgroundColor: '#5ee0a0',
+            boxShadow: '0 0 8px #5ee0a0',
           }}
         />
         Em partida agora
@@ -73,16 +73,16 @@ export function LiveGamesBanner({ players, onSelectPlayer }: LiveGamesBannerProp
               gap: 6,
               padding: '4px 10px',
               borderRadius: 999,
-              border: '1px solid #2c4a3a',
-              backgroundColor: '#18191e',
-              color: '#d1d4dc',
+              border: '1px solid #3f6a56',
+              backgroundColor: '#132f4a',
+              color: '#fff6ea',
               fontSize: '0.82rem',
               cursor: 'pointer',
             }}
           >
-            <strong style={{ color: '#5383e8' }}>{player.riotId}</strong>
+            <strong style={{ color: '#ffd166' }}>{player.riotId}</strong>
             {minutes !== null && (
-              <span style={{ color: '#808088' }}>há {minutes} min</span>
+              <span style={{ color: '#a8c0d8' }}>há {minutes} min</span>
             )}
           </button>
         );

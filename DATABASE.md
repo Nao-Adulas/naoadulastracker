@@ -229,7 +229,7 @@ Heartbeat dos jobs da Vercel (o in-game usa `players.live_checked_at`).
 | Coluna | Tipo | Observação |
 |---|---|---|
 | `id` | `bigint` PK | Identity |
-| `job` | `text` | `update-ranking`, `sync-matches`, `weekly-stats` |
+| `job` | `text` | `update-ranking`, `sync-matches` |
 | `started_at` / `finished_at` | `timestamptz` | Janela da execução |
 | `status` | `text` | `running`, `success`, `partial`, `error` |
 | `message` | `text` | Resumo curto |

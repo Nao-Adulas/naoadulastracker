@@ -12,10 +12,10 @@ interface MatchTeamTableProps {
 export function MatchTeamTable({ team, selectedPuuid, showTopBorder }: MatchTeamTableProps) {
   const isBlueTeam = team.teamId === 100;
   const teamBg = isBlueTeam ? 'rgba(33, 55, 74, 0.3)' : 'rgba(74, 33, 37, 0.3)';
-  const teamTitleColor = isBlueTeam ? '#5383e8' : '#e74c3c';
+  const teamTitleColor = isBlueTeam ? '#ffd166' : '#ff7f7f';
 
   return (
-    <div style={{ borderTop: showTopBorder ? '1px solid #2c2d33' : 'none' }}>
+    <div style={{ borderTop: showTopBorder ? '1px solid #2e5a82' : 'none' }}>
       <div
         style={{
           backgroundColor: teamBg,
@@ -34,7 +34,7 @@ export function MatchTeamTable({ team, selectedPuuid, showTopBorder }: MatchTeam
       <div style={{ overflowX: 'auto' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8rem' }}>
           <thead>
-            <tr style={{ color: '#808088', borderBottom: '1px solid #2c2d33', fontSize: '0.7rem' }}>
+            <tr style={{ color: '#a8c0d8', borderBottom: '1px solid #2e5a82', fontSize: '0.7rem' }}>
               <th style={{ padding: '6px 12px', textAlign: 'left' }}>Invocador</th>
               <th style={{ padding: '6px 8px', textAlign: 'center' }}>KDA</th>
               <th style={{ padding: '6px 8px', textAlign: 'center' }}>Dano</th>
@@ -45,7 +45,7 @@ export function MatchTeamTable({ team, selectedPuuid, showTopBorder }: MatchTeam
           </thead>
           <tbody>
             {team.participants.map((participant, index) => (
-              <tr key={`${participant.puuid}-${index}`} style={{ borderBottom: '1px solid #2c2d33' }}>
+              <tr key={`${participant.puuid}-${index}`} style={{ borderBottom: '1px solid #2e5a82' }}>
                 <td style={{ padding: '6px 12px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <ChampionIcon championName={participant.championName} size={24} />
@@ -62,18 +62,18 @@ export function MatchTeamTable({ team, selectedPuuid, showTopBorder }: MatchTeam
                 </td>
                 <td style={{ padding: '6px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                   <span>
-                    {participant.kills}/<span style={{ color: '#e74c3c' }}>{participant.deaths}</span>/
+                    {participant.kills}/<span style={{ color: '#ff7f7f' }}>{participant.deaths}</span>/
                     {participant.assists}
                   </span>
-                  <div style={{ fontSize: '0.65rem', color: '#808088' }}>{participant.kda}:1</div>
+                  <div style={{ fontSize: '0.65rem', color: '#a8c0d8' }}>{participant.kda}:1</div>
                 </td>
-                <td style={{ padding: '6px 8px', textAlign: 'center', color: '#d1d4dc', whiteSpace: 'nowrap' }}>
+                <td style={{ padding: '6px 8px', textAlign: 'center', color: '#fff6ea', whiteSpace: 'nowrap' }}>
                   {participant.totalDamageDealtToChampions.toLocaleString()}
                 </td>
-                <td style={{ padding: '6px 8px', textAlign: 'center', color: '#808088' }}>
+                <td style={{ padding: '6px 8px', textAlign: 'center', color: '#a8c0d8' }}>
                   {participant.wardsPlaced}
                 </td>
-                <td style={{ padding: '6px 8px', textAlign: 'center', color: '#d1d4dc' }}>
+                <td style={{ padding: '6px 8px', textAlign: 'center', color: '#fff6ea' }}>
                   {participant.totalMinionsKilled}
                 </td>
                 <td style={{ padding: '6px 12px' }}>

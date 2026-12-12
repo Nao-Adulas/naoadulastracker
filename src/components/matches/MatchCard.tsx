@@ -29,8 +29,8 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
       ? Math.round(((playerPart.kills + playerPart.assists) / teamKills) * 100)
       : null;
   const isWin = match.playerWin;
-  const cardBg = isWin ? '#16222b' : '#2c181b';
-  const borderColor = isWin ? '#21374a' : '#4a2125';
+  const cardBg = isWin ? '#163a4a' : '#3a2230';
+  const borderColor = isWin ? '#2f6a78' : '#7a3a4a';
 
   return (
     <div
@@ -51,10 +51,10 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
         }}
       >
         <div style={{ width: 160 }}>
-          <div style={{ fontWeight: 'bold', color: isWin ? '#5383e8' : '#e74c3c', fontSize: '0.9rem' }}>
+          <div style={{ fontWeight: 'bold', color: isWin ? '#ffd166' : '#ff7f7f', fontSize: '0.9rem' }}>
             {isWin ? 'Vitória' : 'Derrota'}
           </div>
-          <div style={{ fontSize: '0.8rem', color: '#808088' }}>{formatGameDuration(match.gameDuration)}</div>
+          <div style={{ fontSize: '0.8rem', color: '#a8c0d8' }}>{formatGameDuration(match.gameDuration)}</div>
           <div style={{ fontSize: '0.7rem', color: '#a0a0a0', marginTop: 2 }}>
             {formatGameDate(match.gameCreation)}
           </div>
@@ -69,7 +69,7 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
                 level={playerPart.champLevel}
               />
               <div>
-                <div style={{ fontSize: '0.8rem', color: '#808088' }}>
+                <div style={{ fontSize: '0.8rem', color: '#a8c0d8' }}>
                   {getQueueLabel(match.queueId, match.gameMode)}
                 </div>
                 <div style={{ fontSize: '0.75rem', color: '#aaa' }}>
@@ -83,16 +83,16 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
         {playerPart && (
           <div style={{ textAlign: 'center', width: 120 }}>
             <div style={{ fontWeight: 'bold', fontSize: '0.95rem' }}>
-              {playerPart.kills} / <span style={{ color: '#e74c3c' }}>{playerPart.deaths}</span> /{' '}
+              {playerPart.kills} / <span style={{ color: '#ff7f7f' }}>{playerPart.deaths}</span> /{' '}
               {playerPart.assists}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#808088' }}>{playerPart.kda}:1 AMA</div>
+            <div style={{ fontSize: '0.75rem', color: '#a8c0d8' }}>{playerPart.kda}:1 AMA</div>
           </div>
         )}
 
         {playerPart && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-            <div style={{ fontSize: '0.75rem', color: '#808088', lineHeight: 1.3 }}>
+            <div style={{ fontSize: '0.75rem', color: '#a8c0d8', lineHeight: 1.3 }}>
               <div>CS {playerPart.totalMinionsKilled}</div>
               <div>P/Abate {killParticipation !== null ? `${killParticipation}%` : '—'}</div>
             </div>
@@ -103,7 +103,7 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
         <button
           onClick={() => onToggle(match.matchId)}
           style={{
-            backgroundColor: isWin ? '#21374a' : '#4a2125',
+            backgroundColor: isWin ? '#2f6a78' : '#7a3a4a',
             border: 'none',
             color: '#fff',
             width: 28,
@@ -121,7 +121,7 @@ export function MatchCard({ match, selectedPuuid, isExpanded, onToggle }: MatchC
       </div>
 
       {isExpanded && match.teams && (
-        <div style={{ borderTop: '1px solid #2c2d33', backgroundColor: '#14151a' }}>
+        <div style={{ borderTop: '1px solid #2e5a82', backgroundColor: '#14151a' }}>
           {match.teams.map((team, index) => (
             <MatchTeamTable
               key={team.teamId}

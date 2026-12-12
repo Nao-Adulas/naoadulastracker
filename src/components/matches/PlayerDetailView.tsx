@@ -48,10 +48,10 @@ export function PlayerDetailView({
         refreshError={refreshError}
         onRefresh={onRefresh}
       />
-      <h3 style={{ fontSize: '1.1rem', marginBottom: 12, color: '#d1d4dc' }}>Histórico de Partidas</h3>
+      <h3 style={{ fontSize: '1.1rem', marginBottom: 12, color: '#fff6ea' }}>Histórico de Partidas</h3>
       <MatchHistory
         matches={matches}
-        isLoading={isLoading}
+        isLoading={isLoading || isRefreshing}
         error={matchesError}
         selectedPuuid={player.puuid}
         page={page}

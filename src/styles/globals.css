@@ -1,34 +1,63 @@
 html,
 body {
   margin: 0;
-  background-color: #0b0914 !important;
-  color: #e2e8f0;
+  background-color: #102b45 !important;
+  color: #f3f8fc;
+  overflow-x: clip;
 }
 
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 150px;
-  height: 150px;
-  pointer-events: none;
-  background-image: radial-gradient(circle at top left, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-  background-size: 15px 15px;
-  z-index: 999;
-  opacity: 0.6;
+:root {
+  --font-body: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-christmas-fallback: Georgia, "Times New Roman", serif;
+}
+
+body {
+  background-image:
+    radial-gradient(ellipse at top, rgba(255, 196, 120, 0.16), transparent 42%),
+    radial-gradient(ellipse at bottom right, rgba(120, 200, 255, 0.18), transparent 42%),
+    linear-gradient(180deg, #1a4670 0%, #102b45 45%, #0c223a 100%);
+}
+
+/* Snowfall handled by .snow-stage (Pure CSS falling snow) */
+
+.christmas-tree {
+  display: inline-block;
+  margin-left: 8px;
+  filter: drop-shadow(0 0 10px rgba(90, 216, 154, 0.75));
+  animation: twinkle-tree 2.2s infinite ease-in-out;
+}
+
+.header-poro {
+  margin-left: 6px;
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.25));
+  animation: poro-bob 2.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes poro-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-3px) rotate(-4deg); }
 }
 
 .halloween-pumpkin {
   display: inline-block;
-  margin-left: 6px;
-  filter: drop-shadow(0 0 8px rgba(255, 107, 0, 0.8));
-  animation: pulse-pumpkin 2s infinite ease-in-out;
+  margin-left: 8px;
+  filter: drop-shadow(0 0 10px rgba(90, 216, 154, 0.75));
+  animation: twinkle-tree 2.2s infinite ease-in-out;
 }
 
-@keyframes pulse-pumpkin {
-  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(255, 107, 0, 0.6)); }
-  50% { transform: scale(1.1); filter: drop-shadow(0 0 14px rgba(255, 120, 0, 1)); }
+@keyframes twinkle-tree {
+  0%, 100% {
+    transform: scale(1) rotate(0deg);
+    filter: drop-shadow(0 0 6px rgba(90, 216, 154, 0.55));
+  }
+  50% {
+    transform: scale(1.12) rotate(-4deg);
+    filter: drop-shadow(0 0 14px rgba(230, 192, 106, 0.95));
+  }
 }
 
 @keyframes spin {
@@ -39,8 +68,633 @@ body::before {
 .spinner {
   width: 36px;
   height: 36px;
-  border: 4px solid #2c2d33;
-  border-top: 4px solid #5383e8;
+  border: 4px solid #2e5a82;
+  border-top: 4px solid #ffd166;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
+
+/* Christmas lights rope (adapted from CodePen by Toby: https://codepen.io/tobyj/pen/QjvEex) */
+.lightrope {
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  position: absolute;
+  z-index: 3;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+}
+
+.lightrope li {
+  position: relative;
+  animation-fill-mode: both;
+  animation-iteration-count: infinite;
+  list-style: none;
+  padding: 0;
+  display: inline-block;
+  width: 8px;
+  height: 18px;
+  border-radius: 50%;
+  margin: 8px 12px 12px;
+  background: rgba(0, 247, 165, 1);
+  box-shadow: 0px 3px 16px 2px rgba(0, 247, 165, 1);
+  animation-name: flash-1;
+  animation-duration: 2s;
+  vertical-align: top;
+}
+
+.lightrope li:nth-child(2n+1) {
+  background: rgba(0, 255, 255, 1);
+  box-shadow: 0px 3px 16px 2px rgba(0, 255, 255, 0.5);
+  animation-name: flash-2;
+  animation-duration: 0.4s;
+}
+
+.lightrope li:nth-child(4n+2) {
+  background: rgba(247, 0, 148, 1);
+  box-shadow: 0px 3px 16px 2px rgba(247, 0, 148, 1);
+  animation-name: flash-3;
+  animation-duration: 1.1s;
+}
+
+.lightrope li:nth-child(odd) {
+  animation-duration: 1.8s;
+}
+
+.lightrope li:nth-child(3n+1) {
+  animation-duration: 1.4s;
+}
+
+.lightrope li:before {
+  content: "";
+  position: absolute;
+  background: #2f3f52;
+  width: 6px;
+  height: 6px;
+  border-radius: 2px;
+  top: -3px;
+  left: 1px;
+}
+
+.lightrope li:after {
+  content: "";
+  top: -9px;
+  left: 4px;
+  position: absolute;
+  width: 32px;
+  height: 10px;
+  border-bottom: solid #2f3f52 2px;
+  border-radius: 50%;
+}
+
+.lightrope li:last-child:after {
+  content: none;
+}
+
+.lightrope li:first-child {
+  margin-left: -24px;
+}
+
+@keyframes flash-1 {
+  0%, 100% { background: rgba(0,247,165,1); box-shadow: 0px 3px 16px 2px rgba(0,247,165,1); }
+  50% { background: rgba(0,247,165,0.4); box-shadow: 0px 3px 16px 2px rgba(0,247,165,0.2); }
+}
+@keyframes flash-2 {
+  0%, 100% { background: rgba(0,255,255,1); box-shadow: 0px 3px 16px 2px rgba(0,255,255,1); }
+  50% { background: rgba(0,255,255,0.4); box-shadow: 0px 3px 16px 2px rgba(0,255,255,0.2); }
+}
+@keyframes flash-3 {
+  0%, 100% { background: rgba(247,0,148,1); box-shadow: 0px 3px 16px 2px rgba(247,0,148,1); }
+  50% { background: rgba(247,0,148,0.4); box-shadow: 0px 3px 16px 2px rgba(247,0,148,0.2); }
+}
+
+@media (min-width: 720px) {
+  .christmas-tag {
+    display: inline-flex !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .ranking-layout {
+    grid-template-columns: 1fr !important;
+  }
+
+  .christmas-hero {
+    flex-direction: column;
+    align-items: flex-start !important;
+  }
+
+  .christmas-hero-aside {
+    align-items: flex-start !important;
+    width: 100%;
+  }
+}
+
+.christmas-font {
+  font-family: var(--font-christmas), var(--font-christmas-fallback);
+  letter-spacing: 0.2px;
+}
+
+/* Falling snow (adapted from purecss.com/falling-snow) */
+.snow-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.flake {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--size);
+  animation: fs-fall linear infinite;
+  animation-duration: calc(var(--fall) * var(--speed));
+  animation-delay: calc(var(--fall) * var(--speed) * var(--start) * -1);
+}
+
+.flake::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #ffffff;
+  opacity: var(--glow, 1);
+  box-shadow: 0 0 4px 1px rgba(200, 225, 255, 0.65), 0 1px 2px rgba(40, 70, 120, 0.25);
+  animation: fs-sway ease-in-out infinite alternate;
+  animation-duration: var(--sway);
+  animation-delay: calc(var(--sway) * var(--start) * -2);
+}
+
+.flake:nth-child(3n+1) { --size: 3px; --glow: .55; --fall: 15s; --sway: 4.2s; }
+.flake:nth-child(3n+2) { --size: 5px; --glow: .8;  --fall: 10.5s; --sway: 3.4s; }
+.flake:nth-child(3n)   { --size: 8px; --glow: 1;   --fall: 7.5s;  --sway: 2.7s; }
+
+.flake:nth-child(10n+1) { left: 3%; }
+.flake:nth-child(10n+2) { left: 13%; }
+.flake:nth-child(10n+3) { left: 22%; }
+.flake:nth-child(10n+4) { left: 32%; }
+.flake:nth-child(10n+5) { left: 41%; }
+.flake:nth-child(10n+6) { left: 51%; }
+.flake:nth-child(10n+7) { left: 60%; }
+.flake:nth-child(10n+8) { left: 70%; }
+.flake:nth-child(10n+9) { left: 79%; }
+.flake:nth-child(10n)   { left: 89%; }
+
+.flake:nth-child(4n+1) { --speed: 1; }
+.flake:nth-child(4n+2) { --speed: 1.17; margin-left: 3%; }
+.flake:nth-child(4n+3) { --speed: .88;  margin-left: -2%; }
+.flake:nth-child(4n)   { --speed: 1.08; margin-left: 5%; }
+
+.flake:nth-child(7n+1) { --start: .05; }
+.flake:nth-child(7n+2) { --start: .62; }
+.flake:nth-child(7n+3) { --start: .31; }
+.flake:nth-child(7n+4) { --start: .87; }
+.flake:nth-child(7n+5) { --start: .44; }
+.flake:nth-child(7n+6) { --start: .18; }
+.flake:nth-child(7n)   { --start: .73; }
+
+@keyframes fs-fall {
+  from { transform: translateY(0); opacity: 0; }
+  10%  { opacity: 1; }
+  88%  { opacity: 1; }
+  to   { transform: translateY(calc(100% + 12px)); opacity: 0; }
+}
+
+@keyframes fs-sway {
+  from { transform: translateX(-160%); }
+  to   { transform: translateX(160%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flake,
+  .flake::before { animation-play-state: paused; }
+}
+
+/* Christmas tree loader */
+.christmas-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.christmas-loader svg {
+  overflow: visible;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.25));
+}
+
+.christmas-loader svg path {
+  fill: #4fcf8a;
+  stroke: #4fcf8a;
+  stroke-width: 0.2;
+  transform: scale(0);
+  transform-origin: 50% 50%;
+  animation: star 8s ease-in-out infinite;
+  animation-delay: calc(var(--no) * 0.025s);
+  transform-box: fill-box;
+}
+
+@keyframes star {
+  0% {
+    transform: scale(0);
+    animation-timing-function: cubic-bezier(.74, 1.72, .57, 1.01);
+  }
+  10% {
+    transform: scale(1);
+  }
+  65% {
+    transform: translateY(0px) scale(1);
+  }
+  75% {
+    transform: translateY(50px) scale(0);
+  }
+  100% {
+    transform: translateY(0px) scale(0);
+  }
+}
+
+.christmas-loader-label {
+  color: #fff6ea;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-loader svg path {
+    animation: none;
+    transform: scale(1);
+  }
+}
+/* Footer + Santa (adapted from CodePen by Alvaro Montoro: https://codepen.io/alvaromontoro/pen/gOwYYGJ) */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 48px;
+  min-height: 260px;
+  overflow: visible;
+  border-top: none;
+  background: linear-gradient(180deg, rgba(12, 34, 58, 0) 0%, rgba(10, 30, 52, 0.2) 100%);
+}
+
+.santa-footer-ground {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -30px;
+  height: 150px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eaf2fb 100%);
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: 0 -4px 18px rgba(0, 0, 0, 0.06);
+}
+
+.site-footer-inner {
+  position: relative;
+  max-width: 1150px;
+  margin: 0 auto;
+  min-height: 260px;
+  padding: 0 16px;
+}
+
+.footer-santa {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  width: 240px;
+  height: 240px;
+  pointer-events: none;
+}
+
+.site-footer-note {
+  position: absolute;
+  right: 24px;
+  bottom: 34px;
+  text-align: right;
+  color: #eef6ff;
+  max-width: 420px;
+  text-shadow:
+    -1px -1px 0 #163a5a,
+     0   -1px 0 #163a5a,
+     1px -1px 0 #163a5a,
+    -1px  0   0 #163a5a,
+     1px  0   0 #163a5a,
+    -1px  1px 0 #163a5a,
+     0    1px 0 #163a5a,
+     1px  1px 0 #163a5a,
+     0 2px 5px rgba(0, 0, 0, 0.35);
+}
+
+.site-footer-title {
+  font-size: 1.7rem;
+  color: #fff3d6;
+  line-height: 1.1;
+}
+
+.site-footer-sub {
+  margin-top: 6px;
+  font-size: 0.85rem;
+  color: #eaf4ff;
+  font-weight: 500;
+}
+
+/* Santa cartoon (scoped) */
+.footer-santa .cartoon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  --skin: #fca;
+  --beard: #eee;
+  --eyes: #630a;
+  --cheeks: #f001;
+  --belt: #111;
+  --belt-buckle: gold;
+  --suit: #d93a3a;
+  transform: rotate(-2deg);
+  transform-origin: bottom center;
+}
+
+.footer-santa .cartoon div {
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.footer-santa .r { border-radius: 100%; }
+
+.footer-santa .hb::before,
+.footer-santa .ha::after {
+  content: "";
+  display: block;
+  position: absolute;
+  box-sizing: border-box;
+}
+
+.footer-santa .head {
+  width: 25%;
+  height: 25%;
+  background: var(--skin);
+  top: 10%;
+  left: 50%;
+  transform: translate(-50%, 0);
+}
+
+.footer-santa .beard {
+  width: 30%;
+  height: 40%;
+  background: var(--beard);
+  top: 10%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  border-radius: 100% / 120% 120% 80% 80%;
+}
+
+.footer-santa .mustache {
+  width: 10%;
+  height: 10%;
+  background: #fff;
+  border-radius: 100% 20% 100% 0;
+  top: 31%;
+  left: 51%;
+  transform-origin: top right;
+  transform: translate(-100%, 0) rotate(25deg);
+}
+
+.footer-santa .mustache + .mustache {
+  left: 49%;
+  border-radius: 20% 100% 0 100%;
+  transform-origin: top left;
+  transform: rotate(-25deg);
+}
+
+.footer-santa .eyes {
+  width: 2%;
+  height: 2%;
+  background: var(--eyes);
+  top: 23%;
+  left: 45%;
+  box-shadow: 20px 0 var(--eyes);
+}
+
+.footer-santa .cheeks {
+  width: 5%;
+  height: 3%;
+  background: var(--cheeks);
+  top: 25.5%;
+  left: 43%;
+  box-shadow: 22px 0 var(--cheeks);
+}
+
+.footer-santa .body {
+  width: 50%;
+  height: 50%;
+  background: var(--suit);
+  border-radius: 100% / 150% 150% 25% 25%;
+  top: 35%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  background-image:
+    radial-gradient(circle at 50% -50%, transparent 75%, var(--belt) 0 83%, transparent 0),
+    linear-gradient(to right, transparent 42%, white 43% 57%, transparent 58%);
+}
+
+.footer-santa .arm {
+  width: 65%;
+  height: 40%;
+  background: #d93a3a;
+  border-radius: 100% / 170% 170% 25% 25%;
+  top: 37%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  box-shadow: inset 0 0 0 30px #0002;
+  background-image: linear-gradient(transparent 20%, #0003);
+}
+
+.footer-santa .belt {
+  width: 20%;
+  height: 15%;
+  border: 3px solid var(--belt-buckle);
+  border-radius: 3px;
+  top: 75%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--belt-buckle);
+  box-shadow: inset 3px 0 0 5px var(--belt);
+}
+
+.footer-santa .buttons {
+  width: 5%;
+  height: 5%;
+  background: var(--belt);
+  color: var(--belt);
+  top: 33%;
+  left: 50%;
+  transform: translate(-50%, 0);
+  box-shadow: 0 15px, 0 30px 0 0.3px, 0 66px;
+  opacity: 0.75;
+}
+
+.footer-santa .hat {
+  width: 23%;
+  height: 20%;
+  background: var(--suit);
+  border-radius: 100% 20% 0 0;
+  top: -2%;
+  left: 50%;
+  transform: translate(-50%, 0) rotate(1deg);
+}
+
+.footer-santa .hat::before {
+  width: 110%;
+  height: 40%;
+  border-radius: 100% / 50%;
+  bottom: -17%;
+  left: -5%;
+  box-shadow: inset 0 12px white;
+  transform: rotate(-2deg);
+}
+
+.footer-santa .hat::after {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--beard);
+  right: -15px;
+  top: -15%;
+}
+
+.footer-santa .hands {
+  width: 13%;
+  height: 13%;
+  background: var(--belt);
+  top: 70%;
+  left: 18%;
+  box-shadow: 123px 0 var(--belt);
+}
+
+.footer-santa .leg {
+  width: 19%;
+  height: 25%;
+  background: var(--suit);
+  transform: skew(2deg);
+  top: 75%;
+  left: 29%;
+  background-image: linear-gradient(#0002, transparent 70%, var(--belt) 0);
+}
+
+.footer-santa .leg + .leg { left: 52%; }
+
+.footer-santa .leg::after {
+  width: 110%;
+  height: 20%;
+  background: black;
+  bottom: 0;
+  left: -6%;
+  border-radius: 30px 30px 0 0;
+}
+
+.footer-santa .leg + .leg::after { left: -4%; }
+
+@media (max-width: 700px) {
+  .site-footer { min-height: 260px; }
+  .site-footer-inner { min-height: 260px; }
+  .footer-santa { left: 0; width: 200px; height: 200px; }
+  .footer-santa .cartoon { width: 200px; height: 200px; }
+  .site-footer-note { right: 16px; left: 150px; bottom: 20px; max-width: none; }
+  .site-footer-title { font-size: 1.35rem; }
+}
+
+/* Santa running loader (from user-provided code, scoped to history block) */
+.santa-run-loader {
+  width: 100%;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  overflow: hidden;
+}
+.santa-run-stage { position: relative; width: 260px; height: 170px; }
+.santa-run-stage .run {
+  --t: 0.9s; --t2: calc(var(--t) * 0.5); --h: calc(var(--t) / 2);
+  --h2: calc(var(--h) * -1); --h3: calc(var(--t) * 0.7); --r: 0.25;
+  position: absolute; left: 50%; top: 52%; font-size: 52px;
+  height: 2em; width: 1em; margin-left: -0.5em; margin-top: -1em;
+}
+.santa-run-stage .run div { position: absolute; z-index: 1; background-color: inherit; }
+.santa-run-stage .run .head::before {
+  content: ""; display: block; background-color: #db7; position: absolute;
+  width: 0.6em; height: 0.6em; left: 0%; top: 0%; transform-origin: 50% 52% 0;
+  border-radius: 20% 40% 10% 10%; animation: santa-r var(--t) infinite linear reverse;
+  box-shadow: 0.15em 0.15em 0 0.05em #f00 inset, 0.25em -0.01em 0 0.04em #eee inset,
+    0 -0.12em 0 -0.01em #ccc inset, 0.25em 0.21em 0 0.02em #db7 inset,
+    0.2em 0.25em 0 0.05em #ddd inset, -0.34em 0.1em 0 -0.22em #db7 inset,
+    -0.28em -0.2em 0 -0.22em #d00, -0.35em -0.25em 0 -0.24em #eee,
+    0.25em 0.125em 0 -0.2em #e95, 0.2em 0.25em 0 -0.2em #eee, 0 0;
+}
+.santa-run-stage .run .head {
+  width: 0.6em; height: 0.6em; left: 0.25em; top: -0.6em;
+  background-color: hsla(0, 0%, 0%, 0); animation: santa-r var(--t) infinite linear;
+}
+.santa-run-stage .run .body-a, .santa-run-stage .run .body-b { --r: 1; top: 0; left: 0; width: 0.9em; height: 0.9em; }
+.santa-run-stage .run .body-a { animation: santa-r var(--t) infinite linear; }
+.santa-run-stage .run .body-b { animation: santa-r var(--t) infinite linear reverse; transform-origin: 55% 55% 0; }
+.santa-run-stage .run .body { --r: 0.25; width: 0.4em; height: 1.2em; left: calc(50% - 0.4em); top: -0.1em; transform-origin: 55% 48% 0; transform: rotate(20deg); }
+.santa-run-stage .run .body::before {
+  content: ""; display: block; width: 0.9em; height: 0.9em; left: -0.7em; position: absolute; top: 0;
+  border-radius: 50% 0 50% 50%; background-color: #fff;
+  box-shadow: -0.2em -0.2em 0 -0.2em #aaa inset, -0.2em -0.1em 0 0.1em #ddd inset;
+  --r: -0.05; animation: santa-r var(--t) var(--h) infinite ease alternate;
+}
+.santa-run-stage .run .body > div { width: 100%; height: 100%; top: 0; border-radius: 10% 70% 10% 0; background-color: hsla(0, 80%, 40%, 1); box-shadow: 0.1em 0 0 0.01em hsla(0, 0%, 90%, 1); }
+.santa-run-stage .run .left { left: 0; z-index: -1; }
+.santa-run-stage .run .right { transform-origin: 0.2em top 0; z-index: 1; left: 0; }
+.santa-run-stage .run .sholder, .santa-run-stage .run .hip, .santa-run-stage .run .knee {
+  width: 0.2em; height: 0.2em; left: calc(50% - 0.1em); background-color: hsla(0, 100%, 50%, 1);
+  transform-origin: center center 0; border-radius: 40%;
+}
+.santa-run-stage .run .left .sholder, .santa-run-stage .run .left .hip, .santa-run-stage .run .left .knee { background-color: hsla(0, 100%, 40%, 1); }
+.santa-run-stage .run .sholder { top: -0em; left: 0.02em; transform: rotate(-30deg); }
+.santa-run-stage .run .arm { width: 0.5em; height: 0.2em; left: -0.4em; top: 0; transform-origin: right center 0; border-radius: 0.25em; }
+.santa-run-stage .run .f-arm { width: 0.45em; height: 0.2em; left: -0.4em; top: -0.1em; transform-origin: right center 0; border-radius: 0.25em; }
+.santa-run-stage .run .body::after, .santa-run-stage .run .shank::after, .santa-run-stage .run .f-arm::after {
+  content: ""; display: block; background-color: #ddd; height: 110%; width: 30%; position: absolute; left: 0; top: -5%; border-radius: 0.2em;
+}
+.santa-run-stage .run .shank::after, .santa-run-stage .run .body::after { height: 15%; width: 180%; z-index: 10; left: -20%; top: auto; bottom: 0; border-radius: 0.2em; }
+.santa-run-stage .run .shank::after { background-color: #d00; height: 25%; left: -10%; bottom: 0%; border-radius: 0.05em 0.2em 0.05em 0.05em; box-shadow: -0.02em -0.09em 0 -0.04em #d11, -0.03em -0.1em 0 -0.04em #d22, -0.03em -0.15em 0 -0.03em #ddd, 0 0; }
+.santa-run-stage .run .hand { width: 0.1em; height: 0.2em; left: calc(0% - 0.05em); top: 0; border-radius: 10% 50% 50% 10%; background-color: hsl(20, 60%, 70%); }
+.santa-run-stage .run .finger { width: 0.1em; height: 0.18em; left: calc(0% - 0.1em); top: 0.02em; border-radius: 50% 0% 0% 50%; }
+.santa-run-stage .run .hip { top: 1.05em; transform: rotate(25deg); }
+.santa-run-stage .run .leg { width: 0.2em; height: 0.5em; left: 0; top: 0.1em; border-radius: 0.1em; transform-origin: center top 0; }
+.santa-run-stage .run .knee { top: 0.3em; transform: rotate(85deg); }
+.santa-run-stage .run .shank { width: 0.2em; height: 0.6em; left: 0; top: 0.1em; border-radius: 0.1em 0.1em 0 0; transform-origin: center top 0; }
+.santa-run-stage .run .arm { animation: santa-r var(--t) var(--h2) infinite ease-in alternate; }
+.santa-run-stage .run .f-arm { transform: rotate(-0.3turn); }
+.santa-run-stage .run .leg { --r: 0.21; animation: santa-r var(--t) var(--t2) infinite alternate cubic-bezier(0.91, 0.51, 0.15, 0.94); }
+.santa-run-stage .run .shank { --r: 0.23; animation: santa-r var(--t) var(--h3) infinite alternate cubic-bezier(0.81, 0.51, 0.35, 0.64); }
+.santa-run-stage .run .right .leg { animation-delay: var(--h2); }
+.santa-run-stage .run .right .shank { animation-delay: calc(var(--t2) * -1); }
+.santa-run-stage .run .left .arm { --r: 0.28; }
+.santa-run-stage .run .right .arm { animation-delay: var(--t2); }
+.santa-run-stage .run .footPrint {
+  width: var(--gw); height: var(--gw); bottom: -0.35em; left: calc(50% - var(--gh));
+  transform-origin: center bottom 0; transform: rotateX(87deg); border-radius: 50%;
+  --gw: 5.2em; --gh: calc(var(--gw)/2); z-index: 0;
+}
+.santa-run-stage .run .footPrint div { width: 0.5em; top: 0; left: calc(50% - 0.5em); height: 100%; --delay: calc(var(--t) * 0.2 * -1); animation: santa-r infinite var(--t) var(--delay) ease-in; }
+.santa-run-stage .run .footPrint div::before { content: ""; display: block; width: 100%; height: 1.4em; border-radius: 50%; top: 0; left: 0; position: absolute; box-shadow: 0 0 0.3em rgba(180, 210, 235, 0.35); }
+@keyframes santa-r { 0% { transform: rotate(0); } 100% { transform: rotate(calc(360 * var(--r) * -1deg)); } }
+.santa-runner-text { margin-top: 2px; color: #d7ecff; font-size: 0.95rem; font-weight: 600; letter-spacing: 0.2px; text-transform: lowercase; }

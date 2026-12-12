@@ -1,4 +1,5 @@
 import { Button } from '@/components/atoms/Button';
+import { SantaRunLoader } from '@/components/atoms/SantaRunLoader';
 import { MatchCard } from '@/components/matches/MatchCard';
 import type { MatchSummary } from '@/types/match';
 
@@ -55,9 +56,9 @@ export function MatchHistory({
         style={{
           padding: '16px 20px',
           borderRadius: 8,
-          border: '1px solid #4a2125',
-          backgroundColor: '#2c181b',
-          color: '#f5b7bd',
+          border: '1px solid #7a3a4a',
+          backgroundColor: '#3a2230',
+          color: '#ffd2d6',
         }}
       >
         {error}
@@ -69,16 +70,26 @@ export function MatchHistory({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ fontSize: '0.8rem', color: '#808088', textAlign: 'right' }}>
+      <div style={{ fontSize: '0.8rem', color: '#a8c0d8', textAlign: 'right' }}>
         {total} partida(s) salva(s) · página {page} de {totalPages}
       </div>
-
       {isLoading ? (
-        <div style={{ textAlign: 'center', padding: 40, color: '#808088' }}>
-          Carregando histórico detalhado...
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: '28px 16px',
+            minHeight: 240,
+            borderRadius: 10,
+            border: '1px solid #2e5a82',
+            backgroundColor: '#132f4a',
+          }}
+        >
+          <SantaRunLoader text="buscando histórico" />
         </div>
       ) : matches.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: 40, color: '#808088' }}>
+        <div style={{ textAlign: 'center', padding: 40, color: '#a8c0d8' }}>
           Nenhuma partida encontrada nesta página.
         </div>
       ) : (
@@ -115,7 +126,7 @@ export function MatchHistory({
 
           {visiblePages.map((item, index) =>
             item === '...' ? (
-              <span key={`ellipsis-${index}`} style={{ color: '#808088', padding: '0 4px' }}>
+              <span key={`ellipsis-${index}`} style={{ color: '#a8c0d8', padding: '0 4px' }}>
                 …
               </span>
             ) : (
