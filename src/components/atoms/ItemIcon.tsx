@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { getItemIconUrl } from '@/lib/riotAssets';
 
 interface ItemIconProps {
@@ -6,14 +7,17 @@ interface ItemIconProps {
 }
 
 export function ItemIcon({ itemId, size = 20 }: ItemIconProps) {
-  if (!itemId || itemId <= 0) {
+  const [hidden, setHidden] = useState(false);
+
+  if (!itemId || itemId <= 0 || hidden) {
     return (
       <div
+        aria-hidden="true"
         style={{
           width: size,
           height: size,
           borderRadius: 3,
-          backgroundColor: '#18191e',
+          backgroundColor: '#132f4a',
         }}
       />
     );
@@ -23,6 +27,8 @@ export function ItemIcon({ itemId, size = 20 }: ItemIconProps) {
     <img
       src={getItemIconUrl(itemId)}
       alt="item"
+      loading="lazy"
+      onError={() => setHidden(true)}
       style={{
         width: size,
         height: size,

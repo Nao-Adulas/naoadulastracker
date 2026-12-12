@@ -37,9 +37,9 @@ export function RankingView({
             marginBottom: 16,
             padding: '12px 16px',
             borderRadius: 8,
-            border: '1px solid #4a2125',
-            backgroundColor: '#2c181b',
-            color: '#f5b7bd',
+            border: '1px solid #7a3a4a',
+            backgroundColor: '#3a2230',
+            color: '#ffd2d6',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -56,9 +56,10 @@ export function RankingView({
       <LiveGamesBanner players={players} onSelectPlayer={onSelectPlayer} />
 
       <div
+        className="ranking-layout"
         style={{
           display: 'grid',
-          gridTemplateColumns: '300px 1fr',
+          gridTemplateColumns: 'minmax(0, 300px) minmax(0, 1fr)',
           gap: 24,
           alignItems: 'start',
         }}

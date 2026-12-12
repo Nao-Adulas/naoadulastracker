@@ -25,12 +25,12 @@ export function RankingRow({ player, index, onSelect }: RankingRowProps) {
         }
       }}
       style={{
-        borderBottom: '1px solid #2c2d33',
+        borderBottom: '1px solid #2e5a82',
         cursor: 'pointer',
         transition: 'background 0.15s',
       }}
       onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = '#25262c';
+        e.currentTarget.style.backgroundColor = '#1e4468';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.backgroundColor = 'transparent';
@@ -43,17 +43,17 @@ export function RankingRow({ player, index, onSelect }: RankingRowProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <ProfileIcon iconId={player.profileIconId} />
           <TierIcon tier={player.tier} />
-          <span style={{ fontWeight: 600, color: '#5383e8' }}>{player.riotId}</span>
+          <span style={{ fontWeight: 600, color: '#ffd166' }}>{player.riotId}</span>
           {isPlayerLive(player) && <OnlineBadge />}
         </div>
       </td>
       <td style={{ padding: 16 }}>
         {player.status === 'ERROR' ? (
-          <span style={{ color: '#e74c3c' }}>Erro</span>
+          <span style={{ color: '#ff7f7f' }}>Erro</span>
         ) : player.status === 'UNRANKED' ? (
-          <span style={{ color: '#808088' }}>Unranked</span>
+          <span style={{ color: '#a8c0d8' }}>Unranked</span>
         ) : (
-          <span style={{ fontWeight: 600, color: '#d1d4dc', textTransform: 'capitalize' }}>
+          <span style={{ fontWeight: 600, color: '#fff6ea', textTransform: 'capitalize' }}>
             {player.tier.toLowerCase()} {player.rank}
           </span>
         )}
@@ -64,8 +64,8 @@ export function RankingRow({ player, index, onSelect }: RankingRowProps) {
       <td style={{ padding: 16, textAlign: 'right', fontSize: '0.85rem' }}>
         {player.status === 'SUCCESS' ? (
           <span>
-            <strong style={{ color: '#2ecc71' }}>{player.wins}V</strong>{' '}
-            <strong style={{ color: '#e74c3c' }}>{player.losses}D</strong>
+            <strong style={{ color: '#5ee0a0' }}>{player.wins}V</strong>{' '}
+            <strong style={{ color: '#ff7f7f' }}>{player.losses}D</strong>
           </span>
         ) : (
           '—'
@@ -76,7 +76,7 @@ export function RankingRow({ player, index, onSelect }: RankingRowProps) {
           padding: 16,
           textAlign: 'right',
           fontWeight: 600,
-          color: player.winRate && player.winRate >= 50 ? '#5383e8' : '#e74c3c',
+          color: player.winRate && player.winRate >= 50 ? '#ffd166' : '#ff7f7f',
         }}
       >
         {formatWinRate(player.winRate)}

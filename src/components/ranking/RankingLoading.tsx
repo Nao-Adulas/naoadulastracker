@@ -13,8 +13,8 @@ export function RankingLoading() {
       }}
     >
       <Spinner />
-      <span style={{ color: '#808088', fontWeight: 500, fontSize: '0.9rem' }}>
-        A atualizar dados na Riot e Supabase...
+      <span style={{ color: '#a8c0d8', fontWeight: 500, fontSize: '0.9rem' }}>
+        atualizando dados na riot e no supabase
       </span>
     </div>
   );

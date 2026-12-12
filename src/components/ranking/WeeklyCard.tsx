@@ -27,14 +27,14 @@ const METRICS: Array<{
     key: 'topWins',
     emoji: '🏆',
     label: 'Mais vitórias',
-    color: '#2ecc71',
+    color: '#5ee0a0',
     format: (value) => `${value} V`,
   },
   {
     key: 'topLosses',
     emoji: '💀',
     label: 'Mais derrotas',
-    color: '#e74c3c',
+    color: '#ff7f7f',
     format: (value) => `${value} D`,
   },
 ];
@@ -72,27 +72,27 @@ export function WeeklyCard({ players, onSelect }: WeeklyCardProps) {
   return (
     <aside
       style={{
-        backgroundColor: '#1f2026',
+        backgroundColor: '#183a5a',
         borderRadius: 12,
-        border: '1px solid #2c2d33',
+        border: '1px solid #2e5a82',
         padding: 20,
         boxShadow: '0 4px 20px rgba(0,0,0,0.4)',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-        <span style={{ fontSize: '1.2rem' }}>📅</span>
-        <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 'bold', color: '#2ecc71' }}>
+        <span style={{ fontSize: '1.2rem' }}>🎁</span>
+        <h3 className="christmas-font" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 700, color: '#a8f0d0' }}>
           Destaques da Semana Passada
         </h3>
       </div>
-      <div style={{ fontSize: '0.72rem', color: '#808088', marginBottom: 14 }}>
+      <div style={{ fontSize: '0.72rem', color: '#a8c0d8', marginBottom: 14 }}>
         {period ? `Última semana · ${formatWeekRange(period.weekStart)}` : 'Domingo a domingo'}
       </div>
 
       {!hasStats ? (
         <div
           style={{
-            color: '#808088',
+            color: '#a8c0d8',
             fontSize: '0.85rem',
             textAlign: 'center',
             padding: '20px 0',
@@ -116,8 +116,8 @@ export function WeeklyCard({ players, onSelect }: WeeklyCardProps) {
                   display: 'flex',
                   alignItems: 'center',
                   gap: 10,
-                  backgroundColor: '#18191e',
-                  border: '1px solid #2c2d33',
+                  backgroundColor: '#132f4a',
+                  border: '1px solid #2e5a82',
                   borderRadius: 8,
                   padding: '10px 12px',
                   marginTop: 8,
@@ -126,11 +126,11 @@ export function WeeklyCard({ players, onSelect }: WeeklyCardProps) {
                 }}
                 onMouseEnter={(e) => {
                   if (!player) return;
-                  e.currentTarget.style.borderColor = '#2ecc71';
+                  e.currentTarget.style.borderColor = '#5ee0a0';
                   e.currentTarget.style.transform = 'translateY(-2px)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#2c2d33';
+                  e.currentTarget.style.borderColor = '#2e5a82';
                   e.currentTarget.style.transform = 'translateY(0)';
                 }}
               >
@@ -139,7 +139,7 @@ export function WeeklyCard({ players, onSelect }: WeeklyCardProps) {
                   <span
                     style={{
                       fontSize: '0.68rem',
-                      color: '#808088',
+                      color: '#a8c0d8',
                       textTransform: 'uppercase',
                     }}
                   >
@@ -165,7 +165,7 @@ export function WeeklyCard({ players, onSelect }: WeeklyCardProps) {
           })}
 
           {period?.stats.some((stat) => stat.isPartial) && (
-            <div style={{ marginTop: 10, fontSize: '0.72rem', color: '#f5b7bd' }}>
+            <div style={{ marginTop: 10, fontSize: '0.72rem', color: '#ffd2d6' }}>
               Dados parciais: algum sync falhou nesta semana.
             </div>
           )}
